@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>예본 미니앱 — 3D 단톡방 &amp; EV5 내 차 어디?</title>
+<meta name="theme-color" content="#fbf7f2">
+<meta name="description" content="우리 3D 단톡방과 EV5 내 차 어디? 두 미니앱으로 바로 가는 문">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>
+  :root{
+    --ink:#26211d;
+    --ink-soft:#6b615a;
+    --paper:#fbf7f2;
+    --line:#26211d;
+    --lilac:#e8e1f7;
+    --pink:#fbdfe8;
+    --mint:#dcefe6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #f6ecff 0%, rgba(246,236,255,0) 60%),
+      radial-gradient(900px 420px at 95% 0%, #ffeef4 0%, rgba(255,238,244,0) 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 32px);
+    display:flex;justify-content:center;
+  }
+  .wrap{width:100%;max-width:520px}
+  header{margin:0 0 22px}
+  .eyebrow{
+    display:inline-block;font-size:12px;letter-spacing:.14em;font-weight:700;
+    color:var(--ink-soft);background:#fff;border:2px solid var(--line);border-radius:999px;
+    padding:5px 12px;box-shadow:2px 2px 0 var(--line);
+  }
+  h1{font-size:26px;line-height:1.28;margin:14px 0 8px;letter-spacing:-.02em}
+  h1 em{font-style:normal;background:linear-gradient(transparent 62%, #ffe58a 62%);padding:0 2px}
+  .lead{margin:0;font-size:14px;line-height:1.6;color:var(--ink-soft)}
+  .cards{display:grid;gap:14px;margin:24px 0 0}
+  a.card{
+    display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+    background:#fff;border:2.5px solid var(--line);border-radius:20px;
+    padding:18px 16px;box-shadow:5px 5px 0 var(--line);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  a.card:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
+  .thumb{
+    width:56px;height:56px;flex:0 0 56px;border-radius:16px;border:2px solid var(--line);
+    display:grid;place-items:center;font-size:28px;line-height:1;
+  }
+  .card.pink .thumb{background:var(--pink)}
+  .card.lilac .thumb{background:var(--lilac)}
+  .card .txt{min-width:0;flex:1}
+  .card .name{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .card .sub{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.45}
+  .card .arrow{font-size:20px;color:var(--ink-soft);flex:0 0 auto}
+  .tips{
+    margin:22px 0 0;background:#fff;border:2px dashed rgba(38,33,29,.28);border-radius:16px;
+    padding:14px 16px;font-size:13px;line-height:1.65;color:var(--ink-soft)
+  }
+  .tips b{color:var(--ink)}
+  footer{margin:22px 0 0;font-size:11.5px;color:#9c948d;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">YEBON MINI APPS</span>
+    <h1>예본이 쓰는 <em>작은 앱 두 개</em></h1>
+    <p class="lead">아이폰 홈 화면에 올려 두고 한 번에 여는 문이야.<br>개인 비서실(Dex Office)은 따로, 여기엔 앱 화면만 있어.</p>
+  </header>
+
+  <nav class="cards">
+    <a class="card lilac" href="3d-room/">
+      <span class="thumb" aria-hidden="true">💬</span>
+      <span class="txt">
+        <span class="name">우리 3D 단톡방</span>
+        <span class="sub">5인 3D 캐릭터 · 4가지 방 테마 · 제미나이 토론</span>
+      </span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="card pink" href="ev5-parking/">
+      <span class="thumb" aria-hidden="true">🚗</span>
+      <span class="txt">
+        <span class="name">EV5 내 차 어디?</span>
+        <span class="sub">분홍 3D 주차장 · 층별 주차 기록 · 현위치·카카오맵</span>
+      </span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+  </nav>
+
+  <div class="tips">
+    <b>홈 화면에 추가하는 법</b> — 사파리에서 앱을 연 다음 <b>공유</b> → <b>홈 화면에 추가</b>를 누르면 한 번에 열 수 있어. 기록은 이 폰 브라우저에만 저장돼.
+  </div>
+
+  <footer>
+    GitHub Pages · ridex0001.github.io/yebon-apps<br>
+    3D 단톡방의 AI 토론은 ⚙️ 설정에서 구글 AI Studio 키를 넣으면 켜져.
+  </footer>
+</div>
+</body>
+</html>
