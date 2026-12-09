@@ -43,7 +43,7 @@
   a.card{
     display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
     background:#fff;border:2.5px solid var(--line);border-radius:20px;
-    padding:18px 16px;box-shadow:5px 5px 0 var(--line);
+    padding:18px 16px;box-shadow:5px 5px 0 var(--line);min-height:92px;
     transition:transform .12s ease, box-shadow .12s ease;
   }
   a.card:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
@@ -54,8 +54,8 @@
   .card.pink .thumb{background:var(--pink)}
   .card.lilac .thumb{background:var(--lilac)}
   .card .txt{min-width:0;flex:1}
-  .card .name{font-size:17px;font-weight:800;letter-spacing:-.01em}
-  .card .sub{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.45}
+  .card .name{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .card .sub{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:5px;line-height:1.45;word-break:keep-all}
   .card .arrow{font-size:20px;color:var(--ink-soft);flex:0 0 auto}
   .tips{
     margin:22px 0 0;background:#fff;border:2px dashed rgba(38,33,29,.28);border-radius:16px;
