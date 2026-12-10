@@ -3,103 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>예본 미니앱 — 3D 단톡방 &amp; EV5 내 차 어디?</title>
-<meta name="theme-color" content="#fbf7f2">
-<meta name="description" content="우리 3D 단톡방과 EV5 내 차 어디? 두 미니앱으로 바로 가는 문">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
-<style>
-  :root{
-    --ink:#26211d;
-    --ink-soft:#6b615a;
-    --paper:#fbf7f2;
-    --line:#26211d;
-    --lilac:#e8e1f7;
-    --pink:#fbdfe8;
-    --mint:#dcefe6;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%}
-  body{
-    background:
-      radial-gradient(1200px 500px at 15% -10%, #f6ecff 0%, rgba(246,236,255,0) 60%),
-      radial-gradient(900px 420px at 95% 0%, #ffeef4 0%, rgba(255,238,244,0) 55%),
-      var(--paper);
-    color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-    padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 32px);
-    display:flex;justify-content:center;
-  }
-  .wrap{width:100%;max-width:520px}
-  header{margin:0 0 22px}
-  .eyebrow{
-    display:inline-block;font-size:12px;letter-spacing:.14em;font-weight:700;
-    color:var(--ink-soft);background:#fff;border:2px solid var(--line);border-radius:999px;
-    padding:5px 12px;box-shadow:2px 2px 0 var(--line);
-  }
-  h1{font-size:26px;line-height:1.28;margin:14px 0 8px;letter-spacing:-.02em}
-  h1 em{font-style:normal;background:linear-gradient(transparent 62%, #ffe58a 62%);padding:0 2px}
-  .lead{margin:0;font-size:14px;line-height:1.6;color:var(--ink-soft)}
-  .cards{display:grid;gap:14px;margin:24px 0 0}
-  a.card{
-    display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
-    background:#fff;border:2.5px solid var(--line);border-radius:20px;
-    padding:18px 16px;box-shadow:5px 5px 0 var(--line);min-height:92px;
-    transition:transform .12s ease, box-shadow .12s ease;
-  }
-  a.card:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
-  .thumb{
-    width:56px;height:56px;flex:0 0 56px;border-radius:16px;border:2px solid var(--line);
-    display:grid;place-items:center;font-size:28px;line-height:1;
-  }
-  .card.pink .thumb{background:var(--pink)}
-  .card.lilac .thumb{background:var(--lilac)}
-  .card .txt{min-width:0;flex:1}
-  .card .name{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
-  .card .sub{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:5px;line-height:1.45;word-break:keep-all}
-  .card .arrow{font-size:20px;color:var(--ink-soft);flex:0 0 auto}
-  .tips{
-    margin:22px 0 0;background:#fff;border:2px dashed rgba(38,33,29,.28);border-radius:16px;
-    padding:14px 16px;font-size:13px;line-height:1.65;color:var(--ink-soft)
-  }
-  .tips b{color:var(--ink)}
-  footer{margin:22px 0 0;font-size:11.5px;color:#9c948d;text-align:center;line-height:1.6}
-</style>
+<title>구예본 · Yebon — 일상의 반복을 AI로 즐겁게</title>
+<meta name="description" content="구예본의 포트폴리오. 사무 자동화, 생활 웹앱, 대시보드, AI 창작 작업을 모았습니다.">
+<meta name="theme-color" content="#FAF8F5">
+<meta property="og:title" content="구예본 · Yebon — 메이커 포트폴리오">
+<meta property="og:description" content="일상의 불편함과 반복 업무를 AI로 즐겁게 해결하는 메이커, 구예본의 작업 모음.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23FBEAEF'/><text x='50' y='70' font-size='54' font-family='-apple-system,sans-serif' font-weight='700' text-anchor='middle' fill='%23C2506F'>Y</text></svg>">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <span class="eyebrow">YEBON MINI APPS</span>
-    <h1>예본이 쓰는 <em>작은 앱 두 개</em></h1>
-    <p class="lead">아이폰 홈 화면에 올려 두고 한 번에 여는 문이야.<br>개인 비서실(Dex Office)은 따로, 여기엔 앱 화면만 있어.</p>
-  </header>
 
-  <nav class="cards">
-    <a class="card lilac" href="3d-room/">
-      <span class="thumb" aria-hidden="true">💬</span>
-      <span class="txt">
-        <span class="name">우리 3D 단톡방</span>
-        <span class="sub">5인 3D 캐릭터 · 4가지 방 테마 · 제미나이 토론</span>
-      </span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="card pink" href="ev5-parking/">
-      <span class="thumb" aria-hidden="true">🚗</span>
-      <span class="txt">
-        <span class="name">EV5 내 차 어디?</span>
-        <span class="sub">분홍 3D 주차장 · 층별 주차 기록 · 현위치·카카오맵</span>
-      </span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-  </nav>
+<div class="shell">
 
-  <div class="tips">
-    <b>홈 화면에 추가하는 법</b> — 사파리에서 앱을 연 다음 <b>공유</b> → <b>홈 화면에 추가</b>를 누르면 한 번에 열 수 있어. 기록은 이 폰 브라우저에만 저장돼.
-  </div>
+  <!-- ============ 사이드바 ============ -->
+  <aside class="sidebar" id="about">
+    <div class="brand"><b>Yebon</b><span class="dot">.</span></div>
 
-  <footer>
-    GitHub Pages · ridex0001.github.io/yebon-apps<br>
-    3D 단톡방의 AI 토론은 ⚙️ 설정에서 구글 AI Studio 키를 넣으면 켜져.
-  </footer>
+    <div class="avatar-ring">
+      <img src="assets/avatar.jpg" alt="구예본 3D 아바타" width="132" height="132">
+    </div>
+
+    <div class="side-id">
+      <h1 id="sideName">구예본</h1>
+      <div class="en" id="sideEn">Yebon</div>
+      <div class="role" id="sideRole">AI 업무 자동화 · 생활 웹앱 메이커</div>
+    </div>
+
+    <p class="side-intro" id="sideIntro">일상의 불편함과 반복 업무를 AI로 즐겁게 해결하는 메이커입니다.</p>
+
+    <div class="side-tags" id="sideTags"></div>
+
+    <div class="contact" id="contact"></div>
+
+    <div class="side-stats" id="stats"></div>
+
+    <div class="side-actions">
+      <button type="button" class="ghost-btn admin-only" id="sideEdit">
+        <svg viewBox="0 0 16 16"><path d="M11.2 2.8l2 2-7.4 7.4-2.6.6.6-2.6z"/><path d="M9.6 4.4l2 2"/></svg>
+        프로필 수정
+      </button>
+      <a class="ghost-btn" href="https://github.com/ridex0001" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16"><path d="M5.5 13.5c-3 .7-3-1.7-4-2.1M9.5 15v-2.7c0-.8.1-1.1-.4-1.6 2-.2 4-1 4-4.4a3.4 3.4 0 0 0-1-2.4 3.1 3.1 0 0 0-.1-2.4s-.8-2-2.7-.8a9.3 9.3 0 0 0-4.6 0C2.8 1.5 2 1.8 2 1.8a3.1 3.1 0 0 0-.1 2.4 3.4 3.4 0 0 0-1 2.4c0 3.4 2 4.2 4 4.4-.6.6-.6 1.2-.6 1.6V15"/></svg>
+        GitHub
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ 메인 ============ -->
+  <main class="main">
+
+    <div class="topbar">
+      <a class="brand mob-brand" href="./"><b>Yebon</b><span class="dot">.</span></a>
+      <nav class="top-nav" aria-label="바로가기">
+        <a href="#work">포트폴리오</a>
+        <a href="#about">소개</a>
+        <a href="#contact-foot">연락</a>
+        <a class="pill-dark" id="mailBtn" href="mailto:ridex.ridex.x@gmail.com">
+          문의하기
+          <svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg>
+        </a>
+      </nav>
+    </div>
+
+    <section class="hero">
+      <p class="eyebrow">안녕하세요! 반복되는 일은 줄이고, 쓰는 사람이 편해지는 도구를 만듭니다</p>
+      <h2>작은 불편을 발견하면 <br><em>직접 만들어 쓰는</em> 메이커 <em id="heroName">구예본</em>입니다.</h2>
+      <div class="hero-line">
+        <span id="heroTagline">AI 업무 자동화 · 생활 웹앱 메이커</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span id="heroRole">경남 김해에서 만들고 있습니다</span>
+      </div>
+    </section>
+
+    <section id="work" aria-label="포트폴리오">
+      <div class="toolbar">
+        <div class="filters" id="filters" role="tablist" aria-label="카테고리 필터"></div>
+        <span class="result-count" id="resultCount">전체 15개</span>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="values" aria-label="만드는 방식">
+      <div class="value">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
+        <div><b>문제부터 찾기</b><span>불편을 먼저 정의하고, 꼭 필요한 만큼만 만듭니다.</span></div>
+      </div>
+      <div class="value">
+        <svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></svg>
+        <div><b>반복은 자동으로</b><span>사람이 두 번 하던 일은 한 번으로 줄입니다.</span></div>
+      </div>
+      <div class="value">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/><circle cx="17.5" cy="9.5" r="2.3"/><path d="M16 14.6c2.6-.2 4.5 1.5 4.5 4.4"/></svg>
+        <div><b>쓰는 사람 기준</b><span>큰 글씨, 짧은 설명, 헷갈리지 않는 버튼.</span></div>
+      </div>
+      <div class="value">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/><path d="M12 8.5v4l2.6 1.6"/></svg>
+        <div><b>직접 써 보고 다듬기</b><span>실제로 굴려 보고, 오류를 하나씩 고칩니다.</span></div>
+      </div>
+    </section>
+
+    <footer class="page-foot" id="contact-foot">
+      <span>© 2026 구예본 · Yebon. 직접 만들고 직접 쓰는 기록.</span>
+      <span>GitHub Pages로 운영 · <a href="mailto:ridex.ridex.x@gmail.com">ridex.ridex.x@gmail.com</a></span>
+    </footer>
+
+  </main>
 </div>
+
+<!-- ============ 관리자 ============ -->
+<button type="button" class="admin-fab" id="adminFab">
+  <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1"/></svg>
+  관리자 모드
+</button>
+
+<div class="adminbar" id="adminBar" role="toolbar" aria-label="관리자 도구">
+  <span class="bar-label"><i aria-hidden="true"></i>관리자 모드</span>
+  <button type="button" class="bar-btn dark" data-bar="new">＋ 새 프로젝트</button>
+  <button type="button" class="bar-btn" data-bar="profile">프로필</button>
+  <button type="button" class="bar-btn" data-bar="cats">카테고리</button>
+  <button type="button" class="bar-btn" data-bar="export">내보내기</button>
+  <button type="button" class="bar-btn" data-bar="reset">기본값 복원</button>
+  <span class="bar-sep" aria-hidden="true"></span>
+  <button type="button" class="bar-btn" data-bar="exit">편집 끝내기</button>
+</div>
+
+<!-- ============ 모달 ============ -->
+<div class="overlay" id="modal" aria-hidden="true">
+  <div class="panel" id="modalPanel" role="dialog" aria-modal="true" aria-label="상세 내용"></div>
+</div>
+<div class="overlay" id="confirm" aria-hidden="true">
+  <div class="panel" id="confirmPanel" role="alertdialog" aria-modal="true" aria-label="확인"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+<noscript><p style="padding:20px;text-align:center;font-size:14px">이 페이지는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
 </body>
 </html>

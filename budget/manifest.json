@@ -1,0 +1,23 @@
+{
+  "name": "예본 가계부",
+  "short_name": "예본 가계부",
+  "description": "달력으로 쓰는 나만의 가계부 — 정산 기간 합계, 매달 고정지출, 대상자 분석, 특별한 날, 스티커",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FBF6F0",
+  "theme_color": "#FBF6F0",
+  "categories": ["finance", "productivity", "lifestyle"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
