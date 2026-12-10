@@ -518,9 +518,10 @@ body.admin .admin-fab{display:none}
   background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
   border:1px solid var(--line-2);border-radius:16px;
   padding:8px;box-shadow:0 18px 44px -22px rgba(43,38,34,.5);
-  transition:transform .25s ease;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;
+  transition:transform .25s ease, visibility .25s ease;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;
+  visibility:hidden;
 }
-body.admin .adminbar{transform:translate(-50%,0)}
+body.admin .adminbar{transform:translate(-50%,0);visibility:visible}
 .adminbar .bar-label{
   display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;
   font-size:11.5px;font-weight:700;color:var(--rose);white-space:nowrap;
