@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>말랑꾹 스퀴시</title>
+<style>
+  :root {
+    --bg-1: #fff5f8;
+    --bg-2: #f3e8ff;
+    --card: rgba(255, 255, 255, 0.92);
+    --ink: #2e1f3b;
+    --sub: #6b587a;
+    --border: rgba(46, 31, 59, 0.12);
+    --pink: #ff6fa5;
+    --lilac: #a78bfa;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 20% 15%, #fff9e6 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .title-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 7px 14px;
+    box-shadow: 0 4px 0 rgba(46, 31, 59, 0.08);
+  }
+
+  .title-pill h1 {
+    margin: 0;
+    font-family: 'Jua', sans-serif;
+    font-size: 20px;
+  }
+
+  .right-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .count-pill {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 7px 12px;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 0 rgba(46, 31, 59, 0.08);
+  }
+
+  .count-pill .num {
+    font-family: 'JetBrains Mono', monospace;
+    color: #db2777;
+  }
+
+  .sound-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(46, 31, 59, 0.08);
+  }
+
+  .sound-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(46, 31, 59, 0.08);
+  }
+
+  /* Happiness meter */
+  .meter-wrap {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .meter-label {
+    font-family: 'Jua', sans-serif;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .meter-track {
+    flex: 1;
+    height: 14px;
+    background: #f1e8f7;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1.5px solid rgba(46, 31, 59, 0.1);
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff85b3, #a78bfa, #34d399);
+    border-radius: 999px;
+    transition: width 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Main Stage */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background: var(--card);
+    border: 3px solid rgba(46, 31, 59, 0.14);
+    border-radius: 28px;
+    box-shadow: 0 8px 0 rgba(46, 31, 59, 0.09);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .hint {
+    position: absolute;
+    top: 14px;
+    font-family: 'Jua', sans-serif;
+    font-size: 15px;
+    color: var(--sub);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 5px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  canvas#squish-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Pop-It Board */
+  .popit-wrap {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+    padding: 44px 16px 16px;
+  }
+
+  .popit-wrap.active {
+    display: flex;
+  }
+
+  .popit-board {
+    background: #ffffff;
+    border: 4px solid #2e1f3b;
+    border-radius: 28px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    box-shadow: 0 8px 0 #2e1f3b;
+    width: min(100%, 310px);
+  }
+
+  .bubble-btn {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid rgba(46, 31, 59, 0.25);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s;
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.14), 0 4px 0 rgba(46, 31, 59, 0.16);
+  }
+
+  .bubble-btn::after {
+    content: "";
+    position: absolute;
+    top: 18%;
+    left: 22%;
+    width: 28%;
+    height: 18%;
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 999px;
+    transform: rotate(-25deg);
+  }
+
+  .bubble-btn.popped {
+    transform: scale(0.88);
+    box-shadow: inset 0 7px 0 rgba(0, 0, 0, 0.22);
+    filter: brightness(0.88);
+  }
+
+  .bubble-btn.popped::after {
+    opacity: 0.2;
+  }
+
+  .reset-popit {
+    border: 2.5px solid #2e1f3b;
+    background: #fde047;
+    color: #2e1f3b;
+    font-family: 'Jua', sans-serif;
+    font-size: 16px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #2e1f3b;
+  }
+
+  .reset-popit:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #2e1f3b;
+  }
+
+  /* Toy Selector */
+  .toy-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .toy-tab {
+    border: 2px solid var(--border);
+    background: var(--card);
+    border-radius: 18px;
+    padding: 9px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    font-family: 'Jua', sans-serif;
+    font-size: 13px;
+    color: var(--sub);
+    box-shadow: 0 4px 0 rgba(46, 31, 59, 0.08);
+    transition: transform 0.1s;
+  }
+
+  .toy-tab span.emo {
+    font-size: 22px;
+  }
+
+  .toy-tab.active {
+    background: #2e1f3b;
+    color: #ffffff;
+    border-color: #2e1f3b;
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="title-pill">
+      <span>🫧</span>
+      <h1>말랑꾹</h1>
+    </div>
+    <div class="right-pills">
+      <div class="count-pill"><span>✨</span><span class="num" id="count-num">0</span></div>
+      <button class="sound-btn" id="sound-btn" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </div>
+
+  <div class="meter-wrap">
+    <span class="meter-label">기분 게이지 💖</span>
+    <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="hint" id="hint-text">손가락으로 꾹 누르거나 문질러 보세요!</div>
+    <canvas id="squish-canvas"></canvas>
+
+    <div class="popit-wrap" id="popit-wrap">
+      <div class="popit-board" id="popit-board"></div>
+      <button class="reset-popit" id="reset-popit">다시 뽕뽕 채우기! 🔄</button>
+    </div>
+  </div>
+
+  <div class="toy-tabs" id="toy-tabs">
+    <button class="toy-tab active" data-toy="butter"><span class="emo">🧈</span><span>버터</span></button>
+    <button class="toy-tab" data-toy="mochi"><span class="emo">🐱</span><span>모찌냥</span></button>
+    <button class="toy-tab" data-toy="bongeui"><span class="emo">🟣</span><span>봉그이</span></button>
+    <button class="toy-tab" data-toy="popit"><span class="emo">🫧</span><span>팝잇</span></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const countNum = document.getElementById('count-num');
+  const meterFill = document.getElementById('meter-fill');
+  const soundBtn = document.getElementById('sound-btn');
+  const hintText = document.getElementById('hint-text');
+  const canvas = document.getElementById('squish-canvas');
+  const ctx = canvas.getContext('2d');
+  const popitWrap = document.getElementById('popit-wrap');
+  const popitBoard = document.getElementById('popit-board');
+  const resetPopitBtn = document.getElementById('reset-popit');
+  const toyTabs = document.querySelectorAll('.toy-tab');
+
+  // Saved state
+  let squishCount = parseInt(localStorage.getItem('mallang_count') || '0', 10) || 0;
+  let currentToy = localStorage.getItem('mallang_toy') || 'butter';
+  let soundOn = localStorage.getItem('mallang_sound') !== 'off';
+  let meter = 0;
+
+  countNum.textContent = squishCount;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+
+  // Safe AudioContext
+  let audioCtx = null;
+  function getAudio() {
+    if (!soundOn) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function sfxSquish(pitch = 220) {
+    const ac = getAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.85, now + 0.18);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  function sfxPop(rowIdx) {
+    const ac = getAudio();
+    if (!ac) return;
+    const freqs = [380, 440, 520, 620, 720, 840];
+    const f = freqs[rowIdx % freqs.length];
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f * 0.65, now);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.4, now + 0.055);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
+  function sfxSparkle() {
+    const ac = getAudio();
+    if (!ac) return;
+    [523, 659, 784, 1046].forEach((f, i) => {
+      const now = ac.currentTime + i * 0.06;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    });
+  }
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem('mallang_sound', soundOn ? 'on' : 'off');
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) sfxSquish(320);
+  });
+
+  // Particles
+  const particles = [];
+  function addParticles(x, y, emojis, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 120;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 60,
+        emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        size: 16 + Math.random() * 10,
+        life: 0.7 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function addCount(x, y) {
+    squishCount += 1;
+    localStorage.setItem('mallang_count', String(squishCount));
+    countNum.textContent = squishCount;
+
+    meter = Math.min(100, meter + 10);
+    meterFill.style.width = meter + '%';
+    if (meter >= 100) {
+      sfxSparkle();
+      addParticles(x || canvas.clientWidth / 2, y || canvas.clientHeight / 2, ['💖', '✨', '🌟', '🎉'], 14);
+      setTimeout(() => {
+        meter = 0;
+        meterFill.style.width = '0%';
+      }, 450);
+    }
+  }
+
+  // Squishy spring physics
+  const spring = {
+    sx: 1, sy: 1,
+    vsx: 0, vsy: 0,
+    dx: 0, dy: 0,
+    vdx: 0, vdy: 0,
+    pressed: false,
+    happyTimer: 0
+  };
+
+  let viewW = 0, viewH = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = canvas.clientWidth;
+    viewH = canvas.clientHeight;
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let lastDragX = 0, lastDragY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (currentToy === 'popit') return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    lastDragX = px;
+    lastDragY = py;
+    spring.pressed = true;
+    spring.happyTimer = 0.55;
+    spring.sx = 1.24;
+    spring.sy = 0.76;
+    sfxSquish(currentToy === 'butter' ? 210 : currentToy === 'mochi' ? 290 : 250);
+    addParticles(px, py, ['✨', '💗', '🫧'], 4);
+    addCount(px, py);
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!spring.pressed || currentToy === 'popit') return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const mx = px - lastDragX;
+    const my = py - lastDragY;
+    lastDragX = px;
+    lastDragY = py;
+    spring.dx = Math.max(-45, Math.min(45, spring.dx + mx * 0.55));
+    spring.dy = Math.max(-45, Math.min(45, spring.dy + my * 0.55));
+    spring.sx = 1.18 + Math.abs(mx) * 0.008;
+    spring.sy = 0.82 - Math.abs(my) * 0.004;
+    spring.happyTimer = 0.4;
+  });
+
+  const releaseSquish = () => {
+    spring.pressed = false;
+  };
+  canvas.addEventListener('pointerup', releaseSquish);
+  canvas.addEventListener('pointercancel', releaseSquish);
+
+  // Pop-It builder
+  const POP_COLORS = [
+    '#ff6b6b', '#ff8e53', '#ffd166', '#6ee7b7', '#60a5fa', '#c084fc'
+  ];
+  function buildPopit() {
+    popitBoard.innerHTML = '';
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 4; c++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bubble-btn';
+        btn.style.background = POP_COLORS[r];
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const wasPopped = btn.classList.contains('popped');
+          btn.classList.toggle('popped');
+          sfxPop(wasPopped ? 5 - r : r);
+          addCount();
+          if (popitBoard.querySelectorAll('.bubble-btn.popped').length === 24) {
+            sfxSparkle();
+            setTimeout(() => {
+              popitBoard.querySelectorAll('.bubble-btn').forEach(b => b.classList.remove('popped'));
+            }, 650);
+          }
+        });
+        popitBoard.appendChild(btn);
+      }
+    }
+  }
+  buildPopit();
+
+  resetPopitBtn.addEventListener('click', () => {
+    popitBoard.querySelectorAll('.bubble-btn').forEach(b => b.classList.remove('popped'));
+    sfxSparkle();
+  });
+
+  // Switch toy
+  function selectToy(toy) {
+    currentToy = toy;
+    localStorage.setItem('mallang_toy', toy);
+    toyTabs.forEach(t => t.classList.toggle('active', t.dataset.toy === toy));
+    if (toy === 'popit') {
+      canvas.style.display = 'none';
+      popitWrap.classList.add('active');
+      hintText.textContent = '동글동글 팝잇을 톡톡 터뜨려 보세요!';
+    } else {
+      popitWrap.classList.remove('active');
+      canvas.style.display = 'block';
+      resize();
+      hintText.textContent = '손가락으로 꾹 누르거나 문질러 보세요!';
+    }
+  }
+
+  toyTabs.forEach(t => {
+    t.addEventListener('click', () => {
+      selectToy(t.dataset.toy);
+      sfxSquish(320);
+    });
+  });
+  selectToy(currentToy);
+
+  // Draw squishy characters
+  function drawFace(happy) {
+    ctx.fillStyle = '#2e1f3b';
+    ctx.strokeStyle = '#2e1f3b';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+
+    if (happy) {
+      // > < happy eyes
+      ctx.beginPath();
+      ctx.moveTo(-42, -8); ctx.lineTo(-26, 0); ctx.lineTo(-42, 8);
+      ctx.moveTo(42, -8); ctx.lineTo(26, 0); ctx.lineTo(42, 8);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-32, -2, 7.5, 0, Math.PI * 2);
+      ctx.arc(32, -2, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-34, -4, 2.5, 0, Math.PI * 2);
+      ctx.arc(30, -4, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Blush
+    ctx.fillStyle = 'rgba(255, 107, 157, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-48, 12, 12, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(48, 12, 12, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mouth
+    ctx.strokeStyle = '#2e1f3b';
+    ctx.beginPath();
+    ctx.arc(0, 8, 11, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+  }
+
+  function drawButter(happy) {
+    // Melting butter base
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#ca8a04';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-102, -74, 204, 148, 34);
+    ctx.fill();
+    ctx.stroke();
+
+    // Butter pat on top
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.roundRect(-45, -94, 90, 28, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gloss
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-62, -45, 22, 10, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawFace(happy);
+  }
+
+  function drawMochi(happy) {
+    ctx.fillStyle = '#fff1f5';
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 4;
+
+    // Ears
+    ctx.beginPath();
+    ctx.moveTo(-70, -42); ctx.quadraticCurveTo(-84, -102, -32, -72);
+    ctx.moveTo(70, -42); ctx.quadraticCurveTo(84, -102, 32, -72);
+    ctx.fill();
+    ctx.stroke();
+
+    // Round mochi body
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 106, 86, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner ears
+    ctx.fillStyle = '#fbcfe8';
+    ctx.beginPath();
+    ctx.ellipse(-58, -62, 12, 18, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(58, -62, 12, 18, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawFace(happy);
+  }
+
+  function drawBongeui(happy) {
+    // Cute lilac 'ㅂ' character squishy
+    ctx.fillStyle = '#d8b4fe';
+    ctx.strokeStyle = '#7e22ce';
+    ctx.lineWidth = 4;
+
+    // Left pillar + right pillar + bottom + middle bar silhouette
+    ctx.beginPath();
+    ctx.roundRect(-86, -86, 172, 172, 36);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner cutout hint at top to suggest ㅂ
+    ctx.fillStyle = '#f3e8ff';
+    ctx.beginPath();
+    ctx.roundRect(-36, -86, 72, 38, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // Highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-56, -54, 16, 8, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawFace(happy);
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.04);
+    last = now;
+
+    if (currentToy !== 'popit') {
+      // Spring back toward 1, 1
+      const targetSx = spring.pressed ? spring.sx : 1;
+      const targetSy = spring.pressed ? spring.sy : 1;
+      const k = 180;
+      const damp = 11;
+
+      if (!spring.pressed) {
+        spring.vsx += ((targetSx - spring.sx) * k - spring.vsx * damp) * dt;
+        spring.vsy += ((targetSy - spring.sy) * k - spring.vsy * damp) * dt;
+        spring.sx += spring.vsx * dt;
+        spring.sy += spring.vsy * dt;
+
+        spring.vdx += ((0 - spring.dx) * k - spring.vdx * damp) * dt;
+        spring.vdy += ((0 - spring.dy) * k - spring.vdy * damp) * dt;
+        spring.dx += spring.vdx * dt;
+        spring.dy += spring.vdy * dt;
+      }
+
+      if (spring.happyTimer > 0) spring.happyTimer -= dt;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Shadow
+      const cx = viewW / 2 + spring.dx;
+      const cy = viewH / 2 + 12 + spring.dy;
+      ctx.fillStyle = 'rgba(46, 31, 59, 0.09)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 94, 96 * spring.sx, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw toy
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(spring.sx, spring.sy);
+      const happy = spring.pressed || spring.happyTimer > 0;
+      if (currentToy === 'butter') drawButter(happy);
+      else if (currentToy === 'mochi') drawMochi(happy);
+      else drawBongeui(happy);
+      ctx.restore();
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(1, p.life * 1.4);
+        ctx.font = `${p.size}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(p.emoji, p.x, p.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
