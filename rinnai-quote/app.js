@@ -200,6 +200,7 @@
     var lines = buildLines();
     var totals = computeTotals(lines);
     var values = {};
+    if (state.doc === 'invoice' && L.titles) values['F1'] = L.titles.invoice;   /* 제목: 원본 시트별 그대로 */
     values['A4'] = dateText(state.date);
     values['A5'] = state.to || '';
     values['D10'] = amountInWords(totals.total);
