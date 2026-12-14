@@ -362,8 +362,9 @@
         if (st.bg) td.style.background = '#' + st.bg;
         if (st.fs) td.style.fontSize = st.fs + 'px';
         if (st.ff) td.style.fontFamily = FONT_MAP[st.ff] || GOTHIC;
-        if (ref === 'A1') { td.style.fontWeight = '800'; td.style.letterSpacing = '-1px'; }
         if (st.b) td.style.fontWeight = '700';
+        if (st.u === 2) td.style.fontWeight = '700';      /* 제목은 굵은 고딕으로 */
+        if (ref === 'A1') { td.style.fontWeight = '800'; td.style.letterSpacing = '-1px'; }
         if (st.i) td.style.fontStyle = 'italic';
         if (st.c) td.style.color = '#' + st.c;
         if (st.v === 'top') td.style.verticalAlign = 'top';
@@ -683,7 +684,7 @@
       var fs = s.fs || 14.67;
       var fam = FONT_MAP[s.ff] || GOTHIC;
       ctx.fillStyle = s.c ? '#' + s.c : '#000000';
-      var weight = ((s.b || cc.ref === 'A1') ? (cc.ref === 'A1' ? '800 ' : '700 ') : '') + (s.i ? 'italic ' : '');
+      var weight = ((cc.ref === 'A1') ? '800 ' : ((s.b || s.u === 2) ? '700 ' : '')) + (s.i ? 'italic ' : '');
       ctx.font = weight + fs.toFixed(2) + 'px ' + fam;
       var pad = 2;
       var maxW = R.w - pad * 2;
