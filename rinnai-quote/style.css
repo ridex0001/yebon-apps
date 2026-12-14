@@ -336,8 +336,9 @@ table.sheet-table td .cv {
   z-index: 2;
 }
 table.sheet-table td.clip .cv,
-table.sheet-table td.fit .cv,
 table.sheet-table td.wrap .cv { overflow: hidden; }
+/* 글자를 줄여 맞추는 칸은 잘라내지 않는다(줄인 뒤에 잘리면 뒷부분이 사라진다) */
+table.sheet-table td.fit .cv { overflow: visible; }
 table.sheet-table td.al-center { text-align: center; }
 table.sheet-table td.al-right { text-align: right; }
 table.sheet-table td.wrap .cv { white-space: pre-wrap; word-break: break-word; }

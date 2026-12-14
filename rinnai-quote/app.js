@@ -471,22 +471,27 @@
     return sheet;
   }
 
-  /* 넘치는 칸은 글자를 줄여 맞춤 (제목·금액칸) */
+  /* 넘치는 칸은 글자를 줄여 맞춤 (제목·금액·비고칸) */
   function fitSheet(root) {
     var cells = root.querySelectorAll('td.fit .cv');
     for (var i = 0; i < cells.length; i++) {
       var cv = cells[i];
       cv.style.transform = 'none';
+      cv.style.transformOrigin = '';
       var span = cv.firstElementChild;
       if (!span) continue;
-      cv.style.overflow = 'visible';          /* 잘림 영향 없이 실제 글자 폭을 잴 수 있게 */
-      var need = span.getBoundingClientRect().width;
-      var avail = cv.clientWidth - 3;
-      cv.style.overflow = '';
+      var sr = span.getBoundingClientRect();
+      var cr = cv.getBoundingClientRect();
+      /* 미리보기는 A4 쪽지를 화면 폭에 맞춰 줄여 놓아서, 잰 길이를 원래 크기로 되돌린다 */
+      var ratio = (cv.offsetWidth ? cr.width / cv.offsetWidth : 1) || 1;
+      var need = sr.width / ratio;
+      var avail = cv.clientWidth - 6;
       if (avail > 0 && need > avail + 1) {
         var k = avail / need;
-        var p = cv.parentNode;
-        var origin = p.classList.contains('al-right') ? 'right' : (p.classList.contains('al-center') ? 'center' : 'left');
+        /* 글자가 넘치면 브라우저가 왼쪽(오른쪽 정렬이면 오른쪽)에 붙여 그리므로 그쪽을 기준으로 줄인다 */
+        var origin = 'center';
+        if (Math.abs(sr.left - cr.left) <= 2 * ratio) origin = 'left';
+        else if (Math.abs(sr.right - cr.right) <= 2 * ratio) origin = 'right';
         cv.style.transformOrigin = origin + ' center';
         cv.style.transform = 'scale(' + k + ')';
       }
@@ -690,7 +695,7 @@
       var maxW = R.w - pad * 2;
       var isWrap = !!s.wrap;
       if (!isWrap && FIT[cc.ref] && ctx.measureText(cc.text).width > maxW) {
-        var k = maxW / ctx.measureText(cc.text).width;
+        var k = (maxW - 4) / ctx.measureText(cc.text).width;
         fs = fs * k;
         ctx.font = weight + fs.toFixed(2) + 'px ' + fam;
       }
@@ -1023,6 +1028,8 @@
     document.body.style.overflow = 'hidden';
     applyZoom();
     fitSheet(box);
+    /* 웹글꼴이 늦게 도착하면 글자 폭이 달라지니, 도착한 뒤 한 번 더 맞춘다 */
+    preloadFonts().then(function () { if ($('modal').classList.contains('open')) fitSheet(box); });
   }
   function closePreview() {
     $('modal').classList.remove('open');
