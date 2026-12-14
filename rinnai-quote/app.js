@@ -6,6 +6,21 @@
   var MAX_LINES = 22;              // 13행 ~ 34행
   var FIRST_ROW = 13;
 
+  /* 글꼴: 화면 미리보기·PDF·PNG 모두 같은 고딕 계열(Noto Sans KR)을 쓴다.
+     웹글꼴을 못 받으면 윈도우 맑은 고딕 → 아이폰 Apple SD Gothic Neo 순서로 떨어진다. */
+  var GOTHIC = '"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif';
+  var FONT_MAP = { G: GOTHIC };
+
+  /* A4 한 장(96dpi) 안에 표를 가운데 놓고 사방에 흰 여백을 둔다 */
+  var PAGE_W = 794, PAGE_H = 1123;
+
+  /* 엑셀에서는 셀마다 선이 그어져 있어도, 인쇄하면 한 칸처럼 보이는 자리들 */
+  var VIRTUAL_MERGES = [
+    [10, 1, 10, 3],   // A10:C10   합계금액
+    [11, 1, 11, 3],   // A11:C11   (공급가액+세액)
+    [12, 7, 12, 9]    // G12:I12   단가
+  ];
+
   var $ = function (id) { return document.getElementById(id); };
 
   /* ------------------------------------------------ 상태 ------------------------------------------------ */
@@ -19,7 +34,7 @@
 
   var seq = 1;
   function newItem(patch) {
-    var it = { id: 'i' + (seq++), name: '', qty: '1', unit: '', supply: '', tax: '', last: 'unit' };
+    var it = { id: 'i' + (seq++), name: '', qty: '1', unit: '', supply: '', tax: '', note: '', last: 'unit' };
     if (patch) for (var k in patch) it[k] = patch[k];
     return it;
   }
@@ -172,12 +187,13 @@
       var parts = splitName(name);
       lines.push({
         text: parts.main,
+        note: String(it.note || '').trim(),
         qty: num(it.qty) > 0 ? Math.round(num(it.qty)) : '',
         unit: num(it.unit),
         supply: num(it.supply),
         tax: num(it.tax)
       });
-      for (var j = 0; j < parts.tail.length; j++) lines.push({ text: parts.tail[j], qty: '', unit: 0, supply: 0, tax: 0 });
+      for (var j = 0; j < parts.tail.length; j++) lines.push({ text: parts.tail[j], note: '', qty: '', unit: 0, supply: 0, tax: 0 });
     }
     return lines;
   }
@@ -216,8 +232,76 @@
       if (ln.unit > 0) values['G' + row] = fmt(ln.unit);
       if (ln.supply > 0) values['J' + row] = fmt(ln.supply);
       if (ln.tax > 0) values['L' + row] = fmt(ln.tax);
+      if (ln.note) values['O' + row] = ln.note;
     }
     return { values: values, lines: lines, totals: totals };
+  }
+
+  /* ------------------------------------------------ 인쇄 여백선(원본 도형) ------------------------------------------------ */
+  /* 원본 양식 drawing1.xml 의 자유형 1 + 직선 연결선 2 (파란 선) */
+  var EMU = 9525;
+  function decorData() {
+    var offX = 1666875 / EMU, offY = 3971926 / EMU;
+    var kx = (2903538 / EMU) / 2560638, ky = (3562350 / EMU) / 2368550;
+    function P(x, y) { return [offX + x * kx, offY + y * ky]; }
+    return {
+      start: P(0, 330200),
+      cubics: [
+        [P(1272381, 165100), P(2544763, 0), P(2552700, 339725)],
+        [P(2560638, 679450), P(528637, 1982788), P(47625, 2368550)]
+      ],
+      line: [[2581283.5 / EMU, 5162554.5 / EMU], [4543433.5 / EMU, 7439029.5 / EMU]]
+    };
+  }
+
+  function buildDecorSvg(w, h) {
+    var d = decorData();
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'decor');
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    var path = document.createElementNS(ns, 'path');
+    var str = 'M' + d.start[0] + ' ' + d.start[1];
+    for (var i = 0; i < d.cubics.length; i++) {
+      var c = d.cubics[i];
+      str += ' C' + c[0][0] + ' ' + c[0][1] + ' ' + c[1][0] + ' ' + c[1][1] + ' ' + c[2][0] + ' ' + c[2][1];
+    }
+    path.setAttribute('d', str);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#4F81BD');
+    path.setAttribute('stroke-width', '1.3');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(path);
+    var ln = document.createElementNS(ns, 'line');
+    ln.setAttribute('x1', d.line[0][0]); ln.setAttribute('y1', d.line[0][1]);
+    ln.setAttribute('x2', d.line[1][0]); ln.setAttribute('y2', d.line[1][1]);
+    ln.setAttribute('stroke', '#4F81BD');
+    ln.setAttribute('stroke-width', '1.3');
+    ln.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(ln);
+    return svg;
+  }
+
+  function drawDecorCanvas(ctx) {
+    var d = decorData();
+    ctx.save();
+    ctx.strokeStyle = '#4F81BD';
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(d.start[0], d.start[1]);
+    for (var i = 0; i < d.cubics.length; i++) {
+      var c = d.cubics[i];
+      ctx.bezierCurveTo(c[0][0], c[0][1], c[1][0], c[1][1], c[2][0], c[2][1]);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(d.line[0][0], d.line[0][1]);
+    ctx.lineTo(d.line[1][0], d.line[1][1]);
+    ctx.stroke();
+    ctx.restore();
   }
 
   function buildSheetEl() {
@@ -230,23 +314,16 @@
     sheet.className = 'sheet';
     sheet.style.width = totalW + 'px';
 
-    /* 병합 */
-    var topLeft = {};
-    var covered = {};
-    for (var m = 0; m < L.merges.length; m++) {
-      var g = L.merges[m].map(Number);  // [r0,c0,r1,c1]
-      topLeft[g[0] + ',' + g[1]] = { rs: g[2] - g[0] + 1, cs: g[3] - g[1] + 1, g: g };
-      for (var r = g[0]; r <= g[2]; r++)
-        for (var c = g[1]; c <= g[3]; c++)
-          if (!(r === g[0] && c === g[1])) covered[r + ',' + c] = 1;
-    }
+    /* 병합 (엑셀 병합 + 한 칸처럼 보이는 자리) */
+    var grid = cellGrid();
+    var topLeft = grid.topLeft, covered = grid.covered;
 
     /* 품명 칸은 엑셀처럼 잘라내고, 제목·금액 칸은 넘칠 때 줄여서 맞춘다 */
     var CLIP = {};
     for (var cr = FIRST_ROW; cr < FIRST_ROW + MAX_LINES; cr++) CLIP['A' + cr] = 1;
     var FIT = { A1: 1, F1: 1, A4: 1, A5: 1, G6: 1, O4: 1, D10: 1, K10: 1, J35: 1, L35: 1 };
     for (var fr = FIRST_ROW; fr < FIRST_ROW + MAX_LINES; fr++) {
-      FIT['F' + fr] = 1; FIT['G' + fr] = 1; FIT['J' + fr] = 1; FIT['L' + fr] = 1;
+      FIT['F' + fr] = 1; FIT['G' + fr] = 1; FIT['J' + fr] = 1; FIT['L' + fr] = 1; FIT['O' + fr] = 1;
     }
 
     var lines = sv.lines;
@@ -272,6 +349,8 @@
         var spec = L.cells[ref] || {};
         var st = spec.s || {};
         var span = topLeft[rr + ',' + cc];
+        var vref = span ? grid.vm[rr + ',' + cc] : null;
+        if (vref && vref !== ref) st = (L.cells[vref] || {}).s || {};
 
         var td = document.createElement('td');
         td.setAttribute('data-ref', ref);
@@ -282,7 +361,8 @@
         if (st.wrap) td.className += ' wrap';
         if (st.bg) td.style.background = '#' + st.bg;
         if (st.fs) td.style.fontSize = st.fs + 'px';
-        if (st.ff) td.style.fontFamily = st.ff;
+        if (st.ff) td.style.fontFamily = FONT_MAP[st.ff] || GOTHIC;
+        if (ref === 'A1') { td.style.fontWeight = '800'; td.style.letterSpacing = '-1px'; }
         if (st.b) td.style.fontWeight = '700';
         if (st.i) td.style.fontStyle = 'italic';
         if (st.c) td.style.color = '#' + st.c;
@@ -317,25 +397,45 @@
         /* 값: 계산값 > 원본 문자(수식 아님) */
         var text = '';
         if (values[ref] !== undefined) text = values[ref];
+        else if (vref && values[vref] !== undefined) text = values[vref];
         else if (typeof spec.t === 'string' && spec.t.charAt(0) !== '=') text = spec.t;
+        else if (vref && L.cells[vref] && typeof L.cells[vref].t === 'string' && L.cells[vref].t.charAt(0) !== '=') text = L.cells[vref].t;
 
         if (text !== '') {
           var div = document.createElement('div');
           div.className = 'cv';
-          /* html2canvas가 표 칸의 세로 가운데 정렬을 못 맞춰서, 칸 높이를 직접 준다 */
           var cellH = 0;
           for (var k2 = 0; k2 < (span ? span.rs : 1); k2++) cellH += rowH[rr - 1 + k2];
           div.style.height = cellH + 'px';
-          if (!st.wrap) div.style.lineHeight = cellH + 'px';
-          var sp = document.createElement('span');
-          if (st.u) {
-            /* html2canvas가 text-decoration을 잘못 그려서 밑줄은 테두리로 대신한다 */
-            sp.style.display = 'inline-block';
-            sp.style.lineHeight = '1.08';
-            sp.style.borderBottom = '1px solid ' + (st.c ? '#' + st.c : '#000');
+
+          if (st.vt) {
+            /* 세로 쓰기(공 급 자): 글자를 위에서 아래로 고르게 쌓는다 */
+            td.className += ' vt';
+            var words = String(text).split(/\s+/).filter(function (x) { return x !== ''; });
+            if (words.length === 1) words = words[0].split('');
+            for (var wi = 0; wi < words.length; wi++) {
+              var ws = document.createElement('span');
+              ws.textContent = words[wi];
+              div.appendChild(ws);
+            }
+          } else if (st.u === 2) {
+            /* 제목 이중 밑줄 */
+            td.className += ' dbl';
+            var sp2 = document.createElement('span');
+            sp2.textContent = text;
+            div.appendChild(sp2);
+          } else {
+            if (!st.wrap) div.style.lineHeight = cellH + 'px';
+            var sp = document.createElement('span');
+            if (st.u) {
+              /* html2canvas가 text-decoration을 잘못 그려서 밑줄은 테두리로 대신한다 */
+              sp.style.display = 'inline-block';
+              sp.style.lineHeight = '1.08';
+              sp.style.borderBottom = '1px solid ' + (st.c ? '#' + st.c : '#000');
+            }
+            sp.textContent = text;
+            div.appendChild(sp);
           }
-          sp.textContent = text;
-          div.appendChild(sp);
           td.appendChild(div);
         }
         tr.appendChild(td);
@@ -344,6 +444,9 @@
     }
     table.appendChild(tbody);
     sheet.appendChild(table);
+
+    /* 원본 양식의 파란 선(자유형·연결선) */
+    sheet.appendChild(buildDecorSvg(totalW, sheetHeight()));
 
     /* 인장 (단독 실행본에만 내장) */
     if (window.SEAL_SRC) {
@@ -390,8 +493,14 @@
   }
 
   /* ------------------------------------------------ 이미지용 캔버스 렌더 (PDF·PNG) ------------------------------------------------ */
-  var BASE_FONT = '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   var SEAL_IMG = null;
+  function preloadFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var want = ['400 16px "Noto Sans KR"', '700 16px "Noto Sans KR"', '800 64px "Noto Sans KR"'];
+    return Promise.all(want.map(function (f) {
+      return document.fonts.load(f).catch(function () { return []; });
+    }));
+  }
   function preloadSeal() {
     if (!window.SEAL_SRC) return Promise.resolve();
     return new Promise(function (resolve) {
@@ -403,15 +512,40 @@
   }
 
   function cellGrid() {
-    var topLeft = {}, covered = {};
-    for (var m = 0; m < L.merges.length; m++) {
-      var g = L.merges[m].map(Number);
+    var list = [];
+    var m, v, g, q, inside;
+    for (m = 0; m < L.merges.length; m++) {
+      g = L.merges[m].map(Number);
+      inside = false;
+      for (v = 0; v < VIRTUAL_MERGES.length; v++) {
+        q = VIRTUAL_MERGES[v];
+        if (g[0] >= q[0] && g[1] >= q[1] && g[2] <= q[2] && g[3] <= q[3]) inside = true;
+      }
+      if (!inside) list.push(g);
+    }
+    for (v = 0; v < VIRTUAL_MERGES.length; v++) list.push(VIRTUAL_MERGES[v]);
+
+    var topLeft = {}, covered = {}, vm = {};
+    for (m = 0; m < list.length; m++) {
+      g = list[m];
       topLeft[g[0] + ',' + g[1]] = { rs: g[2] - g[0] + 1, cs: g[3] - g[1] + 1, g: g };
       for (var r = g[0]; r <= g[2]; r++)
         for (var c = g[1]; c <= g[3]; c++)
           if (!(r === g[0] && c === g[1])) covered[r + ',' + c] = 1;
     }
-    return { topLeft: topLeft, covered: covered };
+    /* 한 칸처럼 묶은 자리 중 글자가 다른 셀(예: H12 '단가')에 있는 경우 */
+    for (v = 0; v < VIRTUAL_MERGES.length; v++) {
+      q = VIRTUAL_MERGES[v];
+      var ref2 = null;
+      for (var rr2 = q[0]; rr2 <= q[2] && !ref2; rr2++) {
+        for (var cc2 = q[1]; cc2 <= q[3]; cc2++) {
+          var sp2 = L.cells[colLetter(cc2) + rr2];
+          if (sp2 && typeof sp2.t === 'string' && sp2.t.charAt(0) !== '=' && sp2.t !== '') { ref2 = colLetter(cc2) + rr2; break; }
+        }
+      }
+      vm[q[0] + ',' + q[1]] = ref2;
+    }
+    return { topLeft: topLeft, covered: covered, vm: vm };
   }
 
   function borderSpec(str) {
@@ -458,18 +592,21 @@
     for (i = 0; i < rowH.length; i++) { H += rowH[i]; yE.push(H); }
 
     var canvas = document.createElement('canvas');
-    canvas.width = Math.round(W * scale);
-    canvas.height = Math.round(H * scale);
+    canvas.width = Math.round(PAGE_W * scale);
+    canvas.height = Math.round(PAGE_H * scale);
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(scale, scale);
+    /* A4 한 장 안에 표를 가운데 놓고 사방에 흰 여백을 둔다 */
+    ctx.translate((PAGE_W - W) / 2, (PAGE_H - H) / 2);
 
     var grid = cellGrid();
     var sv = sheetValues();
     var CLIP = {};
     for (i = FIRST_ROW; i < FIRST_ROW + MAX_LINES; i++) CLIP['A' + i] = 1;
     var FIT = { A1: 1, F1: 1, A4: 1, A5: 1, G6: 1, O4: 1, D10: 1, K10: 1, J35: 1, L35: 1 };
+    for (i = FIRST_ROW; i < FIRST_ROW + MAX_LINES; i++) FIT['O' + i] = 1;
 
     var cells = [];
     for (var r = 1; r <= L.maxRow; r++) {
@@ -479,11 +616,15 @@
         var spec = L.cells[ref] || {};
         var st = spec.s || {};
         var span = grid.topLeft[r + ',' + c];
+        var vref = span ? grid.vm[r + ',' + c] : null;
+        if (vref && vref !== ref) st = (L.cells[vref] || {}).s || {};
         var cs = span ? span.cs : 1, rs = span ? span.rs : 1;
         var rect = { x: xE[c - 1], y: yE[r - 1], w: xE[c - 1 + cs] - xE[c - 1], h: yE[r - 1 + rs] - yE[r - 1] };
         var text = '';
         if (sv.values[ref] !== undefined) text = sv.values[ref];
+        else if (vref && sv.values[vref] !== undefined) text = sv.values[vref];
         else if (typeof spec.t === 'string' && spec.t.charAt(0) !== '=') text = spec.t;
+        else if (vref && L.cells[vref] && typeof L.cells[vref].t === 'string' && L.cells[vref].t.charAt(0) !== '=') text = L.cells[vref].t;
         cells.push({ ref: ref, st: st, span: span, rect: rect, text: text });
       }
     }
@@ -540,9 +681,9 @@
       if (!cc.text) continue;
       var s = cc.st, R = cc.rect;
       var fs = s.fs || 14.67;
-      var fam = s.ff || BASE_FONT;
+      var fam = FONT_MAP[s.ff] || GOTHIC;
       ctx.fillStyle = s.c ? '#' + s.c : '#000000';
-      var weight = (s.b ? '700 ' : '') + (s.i ? 'italic ' : '');
+      var weight = ((s.b || cc.ref === 'A1') ? (cc.ref === 'A1' ? '800 ' : '700 ') : '') + (s.i ? 'italic ' : '');
       ctx.font = weight + fs.toFixed(2) + 'px ' + fam;
       var pad = 2;
       var maxW = R.w - pad * 2;
@@ -551,6 +692,21 @@
         var k = maxW / ctx.measureText(cc.text).width;
         fs = fs * k;
         ctx.font = weight + fs.toFixed(2) + 'px ' + fam;
+      }
+
+      /* 세로 쓰기(공 급 자): 글자를 위에서 아래로 고르게 쌓는다 */
+      if (s.vt) {
+        var wt = String(cc.text).split(/\s+/).filter(function (x) { return x !== ''; });
+        if (wt.length === 1) wt = wt[0].split('');
+        var chH = fs * 0.8;
+        var span2 = Math.max(0, R.h - 4 - chH);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (j = 0; j < wt.length; j++) {
+          var vy = wt.length === 1 ? R.y + R.h / 2 : R.y + 2 + chH / 2 + (span2 * j) / (wt.length - 1);
+          ctx.fillText(wt[j], R.x + R.w / 2, vy);
+        }
+        continue;
       }
 
       /* 엑셀처럼: 옆 칸에 글이 있으면 그 경계에서 잘리고, 비어 있으면 넘쳐 보인다 */
@@ -596,11 +752,22 @@
         if (s.u) {
           var tw = ctx.measureText(lines[j]).width;
           var ux = al === 'center' ? tx - tw / 2 : (al === 'right' ? tx - tw : tx);
-          ctx.fillRect(ux, y0 + j * lh + fs * 0.46 + 1, tw, Math.max(1, fs * 0.035));
+          var ub = y0 + j * lh + fs * 0.36;
+          var th = Math.max(1.1, fs * 0.028);
+          if (s.u === 2) {
+            /* 제목 이중 밑줄 */
+            ctx.fillRect(ux, ub + fs * 0.13, tw, th);
+            ctx.fillRect(ux, ub + fs * 0.13 + th + fs * 0.05, tw, th);
+          } else {
+            ctx.fillRect(ux, ub + fs * 0.06, tw, th);
+          }
         }
       }
       if (clipL || clipR) ctx.restore();
     }
+
+    /* 3-1) 원본 양식의 파란 선 */
+    drawDecorCanvas(ctx);
 
     /* 4) 인장 */
     if (SEAL_IMG && window.SEAL_SRC) {
@@ -649,6 +816,7 @@
         '<div class="cell-f"><label><span>공급가액</span><input type="text" inputmode="numeric" data-f="supply" value="' + esc(it.supply === '' ? '' : fmt(it.supply)) + '"></label></div>' +
         '<div class="cell-f ro"><label><span>세액</span><input type="text" data-f="tax" tabindex="-1" readonly value="' + esc(it.tax === '' ? '' : fmt(it.tax)) + '"></label></div>' +
       '</div>' +
+      '<div class="item-note-row"><label><span>비고</span><input type="text" data-f="note" placeholder="예) 세액포함 · 설치비 별도" autocomplete="off" value="' + esc(it.note || '') + '"></label></div>' +
       '<div class="item-note"></div>';
     var note = box.querySelector('.item-note');
     note.innerHTML = itemNote(it);
@@ -680,7 +848,7 @@
       if (el === skipEl) continue;
       var f = el.getAttribute('data-f');
       var v = it[f];
-      var shown = (v === '' || v === null || v === undefined) ? '' : (f === 'name' ? v : fmt(v));
+      var shown = (v === '' || v === null || v === undefined) ? '' : ((f === 'name' || f === 'note') ? v : fmt(v));
       if (el.value !== shown) el.value = shown;
     }
     var note = box.querySelector('.item-note');
@@ -727,6 +895,12 @@
         var note = box.querySelector('.item-note');
         if (note) { note.innerHTML = itemNote(it); note.style.display = note.innerHTML ? 'block' : 'none'; }
         refreshSummary();
+        save();
+        return;
+      }
+
+      if (f === 'note') {
+        it.note = el.value;
         save();
         return;
       }
@@ -798,6 +972,7 @@
           it.unit = x.unit === '' ? '' : String(x.unit || '');
           it.supply = x.supply === '' ? '' : String(x.supply || '');
           it.tax = x.tax === '' ? '' : String(x.tax || '');
+          it.note = typeof x.note === 'string' ? x.note : '';
           it.last = x.last || 'unit';
           items.push(it);
         });
@@ -824,18 +999,21 @@
   /* ------------------------------------------------ 미리보기 ------------------------------------------------ */
   var zoomed = false;
 
-  function sheetSize() {
-    var w = 0, h = 0;
-    for (var i = 0; i < L.cols.length; i++) w += L.cols[i];
+  function sheetHeight() {
+    var h = 0;
     for (var j = 0; j < L.rows.length; j++) h += L.rows[j];
-    return { w: w, h: h };
+    return h;
   }
 
   function openPreview() {
     if ($('previewBtn').disabled) return;
     var box = $('zoomBox');
     box.innerHTML = '';
-    box.appendChild(buildSheetEl());
+    /* A4 한 장(흰 여백 포함) 위에 표를 올린다 */
+    var page = document.createElement('div');
+    page.className = 'sheet-page';
+    page.appendChild(buildSheetEl());
+    box.appendChild(page);
     zoomed = false;
     $('zoomBtn').textContent = '⤢ 크게';
     $('modalTitle').textContent = (state.doc === 'quote' ? '견적서' : '거래명세서') + ' 미리보기';
@@ -850,17 +1028,16 @@
     document.body.style.overflow = '';
   }
   function applyZoom() {
-    var size = sheetSize();
     var body = $('modalBody');
     var avail = Math.max(240, body.clientWidth - 24);
-    var k = zoomed ? 1 : Math.min(1, avail / size.w);
+    var k = zoomed ? 1 : Math.min(1, avail / PAGE_W);
     var box = $('zoomBox');
-    box.style.width = (size.w * k) + 'px';
-    box.style.height = (size.h * k) + 'px';
-    var sheet = box.firstElementChild;
-    if (sheet) {
-      sheet.style.transformOrigin = 'top left';
-      sheet.style.transform = 'scale(' + k + ')';
+    box.style.width = (PAGE_W * k) + 'px';
+    box.style.height = (PAGE_H * k) + 'px';
+    var page = box.firstElementChild;
+    if (page) {
+      page.style.transformOrigin = 'top left';
+      page.style.transform = 'scale(' + k + ')';
     }
   }
 
@@ -868,7 +1045,7 @@
   /* 화면 미리보기는 DOM으로, PDF·PNG는 같은 레이아웃 데이터로 캔버스에 직접 그린다
      (html2canvas는 표 칸의 세로 정렬과 큰 글자를 잘못 그려서 직접 렌더) */
   function captureSheet() {
-    return preloadSeal().then(function () {
+    return Promise.all([preloadSeal(), preloadFonts()]).then(function () {
       return renderSheetCanvas(3);
     });
   }
@@ -900,12 +1077,9 @@
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF 도구(jsPDF)를 불러오지 못했습니다.');
     var jsPDF = window.jspdf.jsPDF;
     var pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-    var pw = 210, ph = 297, m = 10;
-    var w = pw - m * 2;
-    var h = w * canvas.height / canvas.width;
-    if (h > ph - m * 2) { h = ph - m * 2; w = h * canvas.width / canvas.height; }
+    /* 캔버스가 이미 A4 비율(794×1123)과 흰 여백을 갖고 있어서 종이 전체에 그대로 앉힌다 */
     var img = canvas.toDataURL('image/jpeg', 0.94);
-    pdf.addImage(img, 'JPEG', (pw - w) / 2, m, w, h, undefined, 'FAST');
+    pdf.addImage(img, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
     return pdf;
   }
 
@@ -1029,6 +1203,7 @@
             xml = setCell(xml, 'G' + row, 'blank', '');
             xml = setCell(xml, 'J' + row, 'blank', '');
             xml = setCell(xml, 'L' + row, 'blank', '');
+            xml = setCell(xml, 'O' + row, 'blank', '');
             continue;
           }
           xml = setCell(xml, 'A' + row, ln.text ? 's' : 'blank', ln.text || '');
@@ -1036,6 +1211,7 @@
           xml = setCell(xml, 'G' + row, ln.unit > 0 ? 'n' : 'blank', ln.unit > 0 ? ln.unit : '');
           xml = setCell(xml, 'J' + row, ln.supply > 0 ? 'n' : 'blank', ln.supply > 0 ? ln.supply : '');
           xml = setCell(xml, 'L' + row, ln.tax > 0 ? 'n' : 'blank', ln.tax > 0 ? ln.tax : '');
+          xml = setCell(xml, 'O' + row, ln.note ? 's' : 'blank', ln.note || '');
         }
 
         xml = setCell(xml, 'J35', 'n', t.supply);
@@ -1126,6 +1302,8 @@
       return;
     }
     var restored = restore();
+
+    preloadFonts();                    /* 미리보기·PDF·PNG가 웹글꼴로 그려지도록 미리 받아 둔다 */
 
     $('dateInput').value = state.date;
     $('toInput').value = state.to;
